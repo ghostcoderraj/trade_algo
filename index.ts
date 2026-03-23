@@ -140,7 +140,7 @@ function flipBalance(userId1:string,userId2:string,price:number,quantity:number)
 function fillOrders(side:string , price:number , quantity:number , userId:string){
     let remainingQty = quantity;
     if(side === "bid"){
-        for (let i = asks.length-1; i >=0; i++){
+        for (let i = asks.length-1; i >=0; i--){
             if(asks[i].price > price){
                 continue
             }
@@ -148,7 +148,27 @@ function fillOrders(side:string , price:number , quantity:number , userId:string
                 asks[i].quantity -= remainingQty;
                 flipBalance(asks[i].userId, userId , remainingQty , asks[i].price);
                 return 0
+            }else{
+                remainingQty -= asks[i].quantity;
+                flipBalance(asks[i].userId, userId ,asks[i].quantity , asks[i].price);
+                asks.pop();
+            }
+        }
+    }else{
+        for (let i= bids.length - 1; i>=0; i--){
+            if(bids[i].price < price){
+                continue
+            }
+            if (bids[i].quantity > remainingQty){
+                bids[i].quantity -= remainingQty;
+                flipBalance(bids[i].userId,userId,remainingQty,price)
+            }
+            else{
+                remainingQty -= bids[i].quantity;
+                flipBalance(bids[i].userId,userId,bids[i].quantity,price)
+                bids.pop()
             }
         }
     }
+    return remainingQty;
 }
